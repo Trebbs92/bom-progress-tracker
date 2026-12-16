@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#234b3d">
+<title>Book of Mormon Progress</title>
+<style>
+:root{--green:#234b3d;--green2:#356b56;--cream:#f6f4ed;--paper:#fffefa;--ink:#202a25;--muted:#718078;--line:#e4e8e1;--gold:#d9b66b;--red:#a24b3e}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.4 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--green);color:white;padding:22px 18px 20px;padding-top:calc(22px + env(safe-area-inset-top));}
+.wrap{max-width:850px;margin:auto}header .eyebrow{font-size:11px;letter-spacing:.15em;text-transform:uppercase;opacity:.75;font-weight:700}h1{font:600 26px/1.15 Georgia,serif;margin:5px 0 6px}header p{margin:0;color:#dce8df;font-size:13px}
+main{max-width:850px;margin:auto;padding:16px 14px 40px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:13px;box-shadow:0 2px 8px #172c2010}
+.overview{display:grid;grid-template-columns:112px 1fr;gap:16px;align-items:center}
+.ring{width:108px;height:108px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green2) var(--pct,0%),#e8ece6 0);position:relative}
+.ring:before{content:"";position:absolute;inset:8px;background:var(--paper);border-radius:50%}.ring>div{position:relative;z-index:1;text-align:center;line-height:1.1}.ring strong{display:block;font-size:23px;font-variant-numeric:tabular-nums;color:var(--green)}.ring small{display:block;font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:.04em;text-transform:uppercase}
+.statline{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);margin:5px 0}
+.progress{height:7px;border-radius:9px;background:#e9ede8;overflow:hidden;margin:7px 0 12px}.overview .progress:last-child{margin-bottom:0}.progress span{height:100%;display:block;background:var(--green2);border-radius:9px}
+h2{font:600 19px Georgia,serif;margin:0 0 12px}h3{font-size:14px;margin:0 0 8px}
+label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:0 0 5px}
+select,input,button{font:inherit}select,input{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink)}
+button{border:0;border-radius:10px;padding:11px 14px;background:var(--green);color:white;font-weight:650;cursor:pointer;min-height:42px}
+button.secondary{background:#edf2ed;color:var(--green)}button.outline{background:white;color:var(--green);border:1px solid var(--line)}button.danger{background:#f7eae7;color:var(--red)}
+button:active{transform:scale(.985)}button:disabled{opacity:.5}
+.fields{display:grid;grid-template-columns:1.4fr .7fr .7fr;gap:9px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+.toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;background:#edf0eb;padding:4px;border-radius:11px}.tabs button{background:transparent;color:var(--muted);padding:8px 11px;min-height:36px;font-size:13px}.tabs button.active{background:white;color:var(--green);box-shadow:0 1px 3px #0001}
+.versegrid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:13px}
+.verse{background:#f0f2ee;color:#44534a;border:1px solid #e7ebe5;padding:9px 0;min-height:42px;border-radius:9px;font-size:13px}
+.verse.done{background:var(--green);color:white;border-color:var(--green)}
+.verse.hidden{display:none}
+.rangegrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.bookrow{padding:11px 0;border-bottom:1px solid var(--line)}.bookrow:last-child{border:0}.booktop{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:6px}.booktop b{font-weight:650}
+.chapterlist{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}.chapter{background:#f0f2ee;color:var(--green);padding:8px 0;min-height:39px;font-size:12px}.chapter.done{background:var(--green);color:white}.chapter.partial{background:#e9dcb9;color:#4e4125}
+.chapter{position:relative;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.chapter span{position:relative;z-index:1}
+.chapter::after{content:"";position:absolute;inset:0;background:var(--green2);transform:scaleY(0);transform-origin:bottom;opacity:.55;pointer-events:none}
+.chapter.done::after{background:#f0f2ee}
+.chapter.holding::after{transform:scaleY(1);transition:transform var(--hold,500ms) linear}
+.chapter.flash{animation:flash .6s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 0 #d9b66bcc}100%{box-shadow:0 0 0 9px #d9b66b00}}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:var(--muted)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:#f0f2ee;border:1px solid var(--line)}.legend i.p{background:#e9dcb9}.legend i.d{background:var(--green)}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translate(-50%,140%);background:var(--ink);color:white;border-radius:12px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:12px;font-size:14px;box-shadow:0 6px 20px #0003;transition:transform .25s ease,visibility .25s;visibility:hidden;max-width:calc(100% - 28px);z-index:10}
+#toast.show{transform:translate(-50%,0);visibility:visible}#toast button{background:transparent;color:var(--gold);min-height:36px;padding:6px 10px}
+.small{font-size:12px;color:var(--muted)}.empty{text-align:center;padding:24px 8px;color:var(--muted);font-size:14px}
+#status{font-size:12px;color:var(--muted);margin-top:8px}
+.profilebar{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:12px}
+.profilebar>div{flex:1 1 160px}.profilebar select{font-weight:650;color:var(--green)}
+.profilebar .pbtns{display:flex;gap:6px;flex:0 0 auto}.profilebar .pbtns button{min-height:44px;padding:10px 12px;font-size:14px}
+header .wrap{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.headtext{flex:1;min-width:0}
+.pswitch{position:relative;flex:0 0 auto}
+.pswitch-btn{display:flex;align-items:center;gap:7px;background:#ffffff17;border:1px solid #ffffff38;color:white;border-radius:999px;padding:4px 9px 4px 4px;min-height:40px;font-size:14px;font-weight:600}
+.pswitch-btn:hover,.pswitch-btn[aria-expanded="true"]{background:#ffffff29}.pswitch-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.pswitch-btn svg{opacity:.8;transition:transform .15s}.pswitch-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.pname{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avatar{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:750;background:var(--av,var(--gold));color:var(--green)}
+.pmenu{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;max-width:min(290px,calc(100vw - 28px));background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 12px 32px #0f201833;z-index:20}
+.pmenu[hidden]{display:none}
+.pmenu-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 10px 4px}
+.pmenu button{display:flex;align-items:center;gap:10px;width:100%;background:transparent;color:var(--ink);font-weight:500;text-align:left;padding:7px 10px;min-height:44px;border-radius:9px}
+.pmenu button:hover,.pmenu button:focus-visible{background:#edf2ed;outline:none}
+.pmenu button .avatar{width:28px;height:28px;font-size:12px}.pmenu button .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pmenu button[aria-checked="true"]{font-weight:700;color:var(--green)}.pmenu .check{width:16px;color:var(--green2);visibility:hidden}.pmenu button[aria-checked="true"] .check{visibility:visible}
+.pmenu .act{color:var(--green);font-weight:600;font-size:14px}.pmenu hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
+.pmenu .ico{width:28px;text-align:center;font-size:17px;line-height:1}
+#people.flash{animation:flash .8s ease-out}
+@media(max-width:430px){h1{font-size:23px}.pname{max-width:72px}.overview{grid-template-columns:92px 1fr;gap:12px}.ring{width:88px;height:88px}.ring strong{font-size:20px}.versegrid{grid-template-columns:repeat(5,1fr)}.fields{grid-template-columns:1fr 1fr}.fields>div:first-child{grid-column:1/-1}.chapterlist{grid-template-columns:repeat(6,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="headtext"><div class="eyebrow">A personal reading record</div><h1>Book of Mormon Progress</h1><p>Every verse counts, however you studied it.</p></div>
+ <div class="pswitch" id="pswitch">
+  <button type="button" class="pswitch-btn" id="pswitchBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="pswitchMenu"><span class="avatar" id="pswitchAvatar" aria-hidden="true">M</span><span class="pname" id="pswitchName">Me</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="pmenu" id="pswitchMenu" role="menu" aria-label="Switch person" hidden>
+   <div class="pmenu-label" aria-hidden="true">Reading as</div>
+   <div id="pswitchList"></div>
+   <hr>
+   <button type="button" role="menuitem" class="act" data-action="add"><span class="ico" aria-hidden="true">+</span>Add person</button>
+   <button type="button" role="menuitem" class="act" data-action="manage"><span class="ico" aria-hidden="true">⚙</span>Manage people</button>
+  </div>
+ </div>
+</div></header>
+<main>
+<section class="panel overview">
+ <div class="ring" id="overallRing" style="--pct:0%" role="img" aria-label="0% of verses read"><div aria-hidden="true"><strong id="overallPct">0%</strong><small>complete</small></div></div>
+ <div><h2 style="margin-bottom:5px" id="progressHeading">Your progress</h2>
+  <div class="statline"><span id="overallCount">0 of 6,604 verses read</span><b id="remaining">6,604 left</b></div><div class="progress"><span id="overallBar" style="width:0%"></span></div>
+  <div class="statline"><span id="chapterCount">0 of 239 chapters read</span><b id="chaptersLeft">239 left</b></div><div class="progress"><span id="chaptersBar" style="width:0%"></span></div>
+ </div>
+</section>
+<section class="panel">
+ <div class="toolbar"><h2 style="margin:0">Find a passage</h2><div class="tabs"><button id="allTab" class="active" onclick="setFilter(false)">All</button><button id="leftTab" onclick="setFilter(true)">Unread only</button></div></div>
+ <div class="fields" style="margin-top:14px">
+  <div><label for="bookSelect">Book</label><select id="bookSelect"></select></div>
+  <div><label for="chapterSelect">Chapter</label><select id="chapterSelect"></select></div>
+  <div><label for="jumpVerse">Verse</label><input id="jumpVerse" type="number" min="1" placeholder="Any"></div>
+ </div>
+ <div class="actions"><button class="secondary" onclick="jumpToVerse()">Go to verse</button><button class="outline" onclick="markCurrentChapter(true)">Complete chapter</button><button class="outline" onclick="markCurrentChapter(false)">Undo chapter</button></div>
+ <div id="chapterMeta" class="statline" style="margin-top:15px"><span>Chapter progress</span><b>0%</b></div><div class="progress"><span id="chapterBar" style="width:0%"></span></div>
+ <div class="toolbar"><h3 id="verseHeading">Verses</h3><span class="small">Tap a verse to toggle it</span></div>
+ <div class="versegrid" id="verseGrid"></div>
+ <div class="rangegrid" style="margin-top:15px">
+  <div><label for="rangeStart">From verse</label><input id="rangeStart" type="number" min="1" placeholder="1"></div>
+  <div><label for="rangeEnd">Through verse</label><input id="rangeEnd" type="number" min="1" placeholder="End"></div>
+ </div>
+ <div class="actions"><button onclick="markRange(true)">Mark range complete</button><button class="secondary" onclick="markRange(false)">Undo range</button></div>
+ <div id="status" role="status"></div>
+</section>
+<section class="panel">
+ <div class="toolbar"><h2 style="margin:0">Books of the Book of Mormon</h2><span class="small">Tap a chapter to open it · press and hold to mark it read</span></div>
+ <div class="legend" aria-hidden="true"><span><i></i>Not started</span><span><i class="p"></i>In progress</span><span><i class="d"></i>Read</span></div>
+ <div id="bookProgress" style="margin-top:10px"></div>
+</section>
+<section class="panel">
+ <h2>Backup & restore</h2><p class="small">Progress stays in this browser. Export a backup before changing phones or browsers. Export, import and reset apply only to <b id="backupWho">the selected person</b>.</p>
+ <div class="actions"><button class="secondary" onclick="exportData()">Export backup</button><button class="outline" onclick="document.getElementById('importFile').click()">Import backup</button><button class="danger" onclick="resetData()">Reset all</button></div>
+ <input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)">
+</section>
+<section class="panel" id="people">
+ <h2>People</h2><p class="small">Each person's progress is saved separately on this device. Switch people quickly from the menu in the top corner, or add, rename and remove them here.</p>
+ <div class="profilebar">
+  <div><label for="profileSelect">Reading as</label><select id="profileSelect"></select></div>
+  <div class="pbtns"><button class="secondary" type="button" onclick="addProfile()">Add person</button><button class="outline" type="button" onclick="renameProfile()">Rename</button><button class="danger" type="button" id="deleteProfileBtn" onclick="deleteProfile()">Delete</button></div>
+ </div>
+</section>
+<div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastUndo" type="button">Undo</button></div>
+</main>
+<script>
+const EMBEDDED_BOOKS = [{"book":"1 Nephi","chapters":[20,24,31,38,22,6,22,38,6,22,36,23,42,30,36,39,55,25,24,22,26,31]},{"book":"2 Nephi","chapters":[32,30,25,35,34,18,11,25,54,25,8,22,26,6,30,13,25,22,21,34,16,6,22,32,30,33,35,32,14,18,21,9,15]},{"book":"Jacob","chapters":[19,35,14,18,77,13,27]},{"book":"Enos","chapters":[27]},{"book":"Jarom","chapters":[15]},{"book":"Omni","chapters":[30]},{"book":"Words of Mormon","chapters":[18]},{"book":"Mosiah","chapters":[18,41,27,30,15,7,33,21,19,22,29,37,35,12,31,15,20,35,29,26,36,16,39,25,24,39,37,20,47]},{"book":"Alma","chapters":[33,38,27,20,62,8,27,32,34,32,46,37,31,29,19,21,39,43,36,30,23,35,18,30,17,37,30,14,17,60,38,43,23,41,16,30,47,15,19,26,15,31,54,24,24,41,36,25,30,40,37,40,23,24,35,57,36,41,13,36,21,52,17]},{"book":"Helaman","chapters":[34,14,37,26,52,41,29,28,41,19,38,26,39,31,17,25]},{"book":"3 Nephi","chapters":[30,19,26,33,26,30,26,25,22,19,41,48,34,27,24,20,25,39,36,46,29,17,14,18,6,21,33,40,9,2]},{"book":"4 Nephi","chapters":[49]},{"book":"Mormon","chapters":[19,29,22,23,24,22,10,41,37]},{"book":"Ether","chapters":[43,25,28,19,6,30,27,26,35,34,23,41,31,31,34]},{"book":"Moroni","chapters":[4,3,4,3,2,9,48,30,26,34]}];
+let books=[], completed=new Set(), filterUnread=false, currentBook=0, currentChapter=1;
+const $=id=>document.getElementById(id);
+const key=(b,c,v)=>`${b}|${c}|${v}`;
+const pct=(n,d)=>d?Math.round(n/d*100):0;
+// Profiles: several people can track progress on one device. The first profile ("default") keeps using the
+// original 'bom-progress-v1' storage slot, so progress saved before profiles existed carries over untouched.
+const PROFILES_KEY='bom-profiles-v1', MAX_NAME=30;
+let profiles=[{id:'default',name:'Me'}], currentProfile='default';
+const progressKey=id=>id==='default'?'bom-progress-v1':'bom-progress-v1:'+id;
+const profileById=id=>profiles.find(p=>p.id===id);
+const currentName=()=>(profileById(currentProfile)||profiles[0]).name;
+function loadProfiles(){try{const d=JSON.parse(localStorage.getItem(PROFILES_KEY)||'null');if(d&&Array.isArray(d.list)&&d.list.length){const list=d.list.filter(p=>p&&typeof p.id==='string'&&typeof p.name==='string');if(list.length){profiles=list;currentProfile=profileById(d.current)?d.current:list[0].id;}}}catch(e){}}
+function saveProfiles(){try{localStorage.setItem(PROFILES_KEY,JSON.stringify({list:profiles,current:currentProfile}));}catch(e){}}
+function save(){try{localStorage.setItem(progressKey(currentProfile),JSON.stringify([...completed]));}catch(e){status('This browser is blocking local storage. Export a backup to keep your progress.');}}
+function status(s){$('status').textContent=s;}
+function loadSaved(){try{completed=new Set(JSON.parse(localStorage.getItem(progressKey(currentProfile))||'[]'));}catch(e){completed=new Set();}}
+function cleanName(n){return (n||'').replace(/\s+/g,' ').trim().slice(0,MAX_NAME);}
+function nameTaken(n,exceptId){return profiles.some(p=>p.id!==exceptId&&p.name.toLowerCase()===n.toLowerCase());}
+function askName(title,def,exceptId){let n=prompt(title,def);while(n!==null){n=cleanName(n);if(!n)n=prompt('Please enter a name.',def);else if(nameTaken(n,exceptId))n=prompt(`"${n}" is already used on this device. Choose a different name.`,n);else return n;}return null;}
+function renderProfiles(){
+ const sel=$('profileSelect');sel.textContent='';
+ profiles.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name;sel.appendChild(o);});
+ sel.value=currentProfile;$('deleteProfileBtn').disabled=profiles.length<2;
+ $('progressHeading').textContent=profiles.length>1?`Progress for ${currentName()}`:'Your progress';
+ $('backupWho').textContent=currentName();
+ renderSwitcher();
+}
+// Compact switcher in the header: quick switching only; full management lives in the People panel.
+const AV_COLORS=['#d9b66b','#9cc5ae','#e5a98f','#a9c0e0','#d4b3d9','#c9d69a'];
+function avColor(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;return AV_COLORS[h%AV_COLORS.length];}
+const initial=n=>(Array.from(n.trim())[0]||'?').toUpperCase();
+function avatarEl(p){const a=document.createElement('span');a.className='avatar';a.setAttribute('aria-hidden','true');a.style.setProperty('--av',avColor(p.id));a.textContent=initial(p.name);return a;}
+function renderSwitcher(){
+ const p=profileById(currentProfile)||profiles[0];
+ $('pswitchName').textContent=p.name;$('pswitchAvatar').textContent=initial(p.name);$('pswitchAvatar').style.setProperty('--av',avColor(p.id));
+ $('pswitchBtn').setAttribute('aria-label',`Reading as ${p.name}. Switch person`);
+ const list=$('pswitchList');list.textContent='';
+ profiles.forEach(x=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitemradio');b.setAttribute('aria-checked',x.id===p.id?'true':'false');b.dataset.id=x.id;
+  const n=document.createElement('span');n.className='n';n.textContent=x.name;
+  const c=document.createElement('span');c.className='check';c.setAttribute('aria-hidden','true');c.textContent='✓';
+  b.append(avatarEl(x),n,c);list.appendChild(b);});
+}
+const menuItems=()=>[...$('pswitchMenu').querySelectorAll('button')];
+function openSwitcher(){$('pswitchMenu').hidden=false;$('pswitchBtn').setAttribute('aria-expanded','true');const items=menuItems();(items.find(b=>b.getAttribute('aria-checked')==='true')||items[0]).focus();}
+function closeSwitcher(focusBtn){if($('pswitchMenu').hidden)return;$('pswitchMenu').hidden=true;$('pswitchBtn').setAttribute('aria-expanded','false');if(focusBtn)$('pswitchBtn').focus();}
+function manageProfiles(){const sec=$('people');sec.scrollIntoView({behavior:'smooth',block:'center'});sec.classList.remove('flash');void sec.offsetWidth;sec.classList.add('flash');setTimeout(()=>$('profileSelect').focus({preventScroll:true}),350);}
+function setupSwitcher(){
+ $('pswitchBtn').addEventListener('click',()=>$('pswitchMenu').hidden?openSwitcher():closeSwitcher(true));
+ $('pswitchMenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.id){closeSwitcher(true);switchProfile(b.dataset.id);}
+  else if(b.dataset.action==='add'){closeSwitcher(true);addProfile();}
+  else if(b.dataset.action==='manage'){closeSwitcher(false);manageProfiles();}});
+ $('pswitchMenu').addEventListener('keydown',e=>{const items=menuItems(),i=items.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){e.preventDefault();items[(i+1)%items.length].focus();}
+  else if(e.key==='ArrowUp'){e.preventDefault();items[(i-1+items.length)%items.length].focus();}
+  else if(e.key==='Home'){e.preventDefault();items[0].focus();}
+  else if(e.key==='End'){e.preventDefault();items[items.length-1].focus();}
+  else if(e.key==='Escape'){e.preventDefault();closeSwitcher(true);}
+  else if(e.key==='Tab'){closeSwitcher(false);}});
+ $('pswitchBtn').addEventListener('keydown',e=>{if(e.key==='ArrowDown'&&$('pswitchMenu').hidden){e.preventDefault();openSwitcher();}});
+ document.addEventListener('pointerdown',e=>{if(!$('pswitch').contains(e.target))closeSwitcher(false);});
+}
+function switchProfile(id){
+ if(!profileById(id)||id===currentProfile){renderProfiles();return;}
+ cancelHold();hideToast();undoFn=null;status('');
+ currentProfile=id;saveProfiles();loadSaved();currentBook=0;currentChapter=1;filterUnread=false;renderProfiles();render();
+ showToast(`Now reading as ${currentName()}`);
+}
+function addProfile(){
+ const n=askName('Name of the person to add:','');if(!n)return;
+ const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ profiles.push({id,name:n});saveProfiles();switchProfile(id);
+}
+function renameProfile(){
+ const p=profileById(currentProfile);const n=askName('Rename this person:',p.name,p.id);if(!n||n===p.name)return;
+ p.name=n;saveProfiles();renderProfiles();status(`Renamed to ${n}.`);
+}
+function deleteProfile(){
+ if(profiles.length<2)return;const p=profileById(currentProfile);
+ if(!confirm(`Delete ${p.name} and all of their reading progress from this device?\n\nThis cannot be undone unless you exported a backup for ${p.name}.`))return;
+ try{localStorage.removeItem(progressKey(p.id));}catch(e){}
+ profiles=profiles.filter(x=>x.id!==p.id);currentProfile='';switchProfile(profiles[0].id);
+ showToast(`${p.name} was deleted. Now reading as ${currentName()}`);
+}
+function init(){
+ loadProfiles();loadSaved();
+ // All 15 books, 239 chapters, and 6,604 verse counts are bundled in this file.
+ books=EMBEDDED_BOOKS.map(b=>({name:b.book,chapters:b.chapters}));
+ $('bookSelect').innerHTML=books.map((b,i)=>`<option value="${i}">${b.name}</option>`).join('');
+ $('bookSelect').addEventListener('change',()=>{currentBook=+$('bookSelect').value;currentChapter=1;render();});
+ $('chapterSelect').addEventListener('change',()=>{currentChapter=+$('chapterSelect').value;render();});
+ setupChapterHold();
+ $('profileSelect').addEventListener('change',e=>switchProfile(e.target.value));
+ setupSwitcher();
+ renderProfiles();render();
+}
+function bookTotal(b){return b.chapters.reduce((a,n)=>a+n,0)}
+function bookDone(i){let n=0;books[i].chapters.forEach((max,c)=>{for(let v=1;v<=max;v++)if(completed.has(key(i,c+1,v)))n++;});return n}
+function totals(){let total=0,done=0,chapters=0,chaptersDone=0;books.forEach((b,i)=>b.chapters.forEach((max,c)=>{let n=0;for(let v=1;v<=max;v++)if(completed.has(key(i,c+1,v)))n++;total+=max;done+=n;chapters++;if(n===max)chaptersDone++;}));return {total,done,chapters,chaptersDone};}
+// Percentage for the progress ring, to one decimal place. Never rounds up to 100% or down to 0% early.
+function ringPct(n,d){if(!n||!d)return '0%';if(n>=d)return '100%';return Math.min(99.9,Math.max(0.1,Math.floor(n/d*1000)/10)).toFixed(1)+'%';}
+function render(){
+ if(!books.length)return;
+ $('bookSelect').value=currentBook;
+ $('chapterSelect').innerHTML=books[currentBook].chapters.map((n,i)=>`<option value="${i+1}">Chapter ${i+1}</option>`).join('');
+ $('chapterSelect').value=currentChapter;
+ const max=books[currentBook].chapters[currentChapter-1], done=Array.from({length:max},(_,i)=>i+1).filter(v=>completed.has(key(currentBook,currentChapter,v))).length;
+ $('chapterMeta').innerHTML=`<span>Chapter ${currentChapter}: ${done} of ${max} verses</span><b>${pct(done,max)}%</b>`;
+ $('chapterBar').style.width=pct(done,max)+'%';
+ $('verseHeading').textContent=`${books[currentBook].name} ${currentChapter}`;
+ $('verseGrid').innerHTML=Array.from({length:max},(_,i)=>i+1).map(v=>{let d=completed.has(key(currentBook,currentChapter,v));return `<button class="verse ${d?'done':''} ${filterUnread&&d?'hidden':''}" aria-label="Verse ${v}, ${d?'complete':'not complete'}" aria-pressed="${d}" onclick="toggleVerse(${v})">${d?'✓ ':''}${v}</button>`}).join('');
+ const t=totals(),exact=t.total?t.done/t.total*100:0,label=ringPct(t.done,t.total);
+ $('overallRing').style.setProperty('--pct',exact+'%');$('overallRing').setAttribute('aria-label',`${label} of verses read`);$('overallPct').textContent=label;
+ $('overallCount').textContent=`${t.done.toLocaleString()} of ${t.total.toLocaleString()} verses read`;$('remaining').textContent=`${(t.total-t.done).toLocaleString()} left`;$('overallBar').style.width=exact+'%';
+ $('chapterCount').textContent=`${t.chaptersDone.toLocaleString()} of ${t.chapters.toLocaleString()} chapters read`;$('chaptersLeft').textContent=`${(t.chapters-t.chaptersDone).toLocaleString()} left`;$('chaptersBar').style.width=(t.chapters?t.chaptersDone/t.chapters*100:0)+'%';
+ $('allTab').classList.toggle('active',!filterUnread);$('leftTab').classList.toggle('active',filterUnread);
+ renderBooks();
+}
+function toggleVerse(v){const k=key(currentBook,currentChapter,v);completed.has(k)?completed.delete(k):completed.add(k);save();render();}
+function markCurrentChapter(value){const max=books[currentBook].chapters[currentChapter-1];for(let v=1;v<=max;v++){const k=key(currentBook,currentChapter,v);value?completed.add(k):completed.delete(k);}save();render();status(value?'Chapter marked complete.':'Chapter progress cleared.');}
+function markRange(value){const max=books[currentBook].chapters[currentChapter-1];let a=+$('rangeStart').value||1,b=+$('rangeEnd').value||max;a=Math.max(1,Math.min(max,a));b=Math.max(1,Math.min(max,b));if(a>b)[a,b]=[b,a];for(let v=a;v<=b;v++){const k=key(currentBook,currentChapter,v);value?completed.add(k):completed.delete(k);}save();render();status(`${books[currentBook].name} ${currentChapter}:${a}${a===b?'':'–'+b} ${value?'marked complete':'cleared'}.`);}
+function jumpToVerse(){const v=+$('jumpVerse').value;if(v>0){const max=books[currentBook].chapters[currentChapter-1];if(v>max){status(`This chapter has ${max} verses.`);return;}const el=[...document.querySelectorAll('.verse')].find(x=>x.textContent.trim().endsWith(String(v)));if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.focus();}}}
+function setFilter(v){filterUnread=v;render();}
+function renderBooks(){
+ $('bookProgress').innerHTML=books.map((b,i)=>{let d=bookDone(i),t=bookTotal(b),p=pct(d,t);return `<div class="bookrow"><div class="booktop"><b>${b.name}</b><span>${p}% · ${d}/${t}</span></div><div class="progress"><span style="width:${p}%"></span></div><div class="chapterlist">${b.chapters.map((max,c)=>{let n=0;for(let v=1;v<=max;v++)if(completed.has(key(i,c+1,v)))n++;let cl=n===max?'done':n?'partial':'';return `<button class="chapter ${cl}" data-b="${i}" data-c="${c+1}" aria-label="${b.name} chapter ${c+1}, ${pct(n,max)} percent read. Press and hold to ${n===max?'mark unread':'mark read'}."><span>${c+1}</span></button>`}).join('')}</div></div>`}).join('');
+}
+// Press-and-hold on a chapter in the book list toggles the whole chapter as read.
+const HOLD_MS=500;let holdTimer=null,holdEl=null,holdStart=null,heldFired=false,toastTimer=null,undoFn=null;
+function cancelHold(){clearTimeout(holdTimer);holdTimer=null;if(holdEl)holdEl.classList.remove('holding');holdEl=null;}
+function setupChapterHold(){
+ const list=$('bookProgress');list.style.setProperty('--hold',HOLD_MS+'ms');
+ list.addEventListener('pointerdown',e=>{const el=e.target.closest('.chapter');if(!el||e.button!==0)return;heldFired=false;cancelHold();holdEl=el;holdStart={x:e.clientX,y:e.clientY};el.classList.add('holding');holdTimer=setTimeout(()=>{heldFired=true;const b=+el.dataset.b,c=+el.dataset.c;cancelHold();toggleChapterRead(b,c);},HOLD_MS);});
+ list.addEventListener('pointermove',e=>{if(holdStart&&holdTimer&&Math.hypot(e.clientX-holdStart.x,e.clientY-holdStart.y)>10)cancelHold();});
+ ['pointerup','pointercancel','pointerleave'].forEach(t=>list.addEventListener(t,e=>{if(t!=='pointerleave'||e.target===list)cancelHold();}));
+ list.addEventListener('contextmenu',e=>{if(e.target.closest('.chapter'))e.preventDefault();});
+ list.addEventListener('click',e=>{const el=e.target.closest('.chapter');if(heldFired){heldFired=false;e.preventDefault();return;}if(el)selectChapter(+el.dataset.b,+el.dataset.c);});
+ $('toastUndo').addEventListener('click',()=>{if(undoFn){undoFn();undoFn=null;}hideToast();});
+}
+function toggleChapterRead(b,c){
+ const max=books[b].chapters[c-1],before=[];for(let v=1;v<=max;v++)if(completed.has(key(b,c,v)))before.push(v);
+ const markRead=before.length<max;
+ for(let v=1;v<=max;v++){const k=key(b,c,v);markRead?completed.add(k):completed.delete(k);}
+ save();render();flashChapter(b,c);if(navigator.vibrate)navigator.vibrate(15);
+ showToast(`${books[b].name} ${c} ${markRead?'marked as read':'marked as unread'}`,()=>{for(let v=1;v<=max;v++)completed.delete(key(b,c,v));before.forEach(v=>completed.add(key(b,c,v)));save();render();flashChapter(b,c);});
+}
+function flashChapter(b,c){const el=$('bookProgress').querySelector(`.chapter[data-b="${b}"][data-c="${c}"]`);if(el){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),650);}}
+function showToast(msg,undo){undoFn=undo||null;$('toastUndo').hidden=!undo;$('toastMsg').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,5000);}
+function hideToast(){$('toast').classList.remove('show');clearTimeout(toastTimer);}
+function selectChapter(b,c){currentBook=b;currentChapter=c;filterUnread=false;window.scrollTo({top:0,behavior:'smooth'});render();}
+function exportData(){const name=currentName(),slug=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');const blob=new Blob([JSON.stringify({format:'bom-progress-v1',profile:name,exportedAt:new Date().toISOString(),completed:[...completed]},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=profiles.length>1&&slug?`book-of-mormon-progress-${slug}.json`:'book-of-mormon-progress.json';a.click();URL.revokeObjectURL(a.href);}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.format!=='bom-progress-v1'||!Array.isArray(d.completed))throw Error();const who=currentName(),from=typeof d.profile==='string'?cleanName(d.profile):'';if(!confirm(from&&from.toLowerCase()!==who.toLowerCase()?`This backup belongs to ${from}. Load it into ${who}'s progress?\n\nThis replaces ${who}'s current progress on this device.`:`Load this backup into ${who}'s progress?\n\nThis replaces ${who}'s current progress on this device.`))return;cancelHold();hideToast();completed=new Set(d.completed.filter(k=>typeof k==='string'));save();render();status(`Backup imported for ${who}.`);}catch(_){status('That file does not look like a valid backup.');}};r.readAsText(f);e.target.value='';}
+function resetData(){const who=currentName();if(confirm(profiles.length>1?`Clear all of ${who}'s Book of Mormon progress on this device? Other people's progress is not affected. This cannot be undone unless you exported a backup.`:'Clear all saved Book of Mormon progress on this device? This cannot be undone unless you exported a backup.')){cancelHold();hideToast();completed.clear();save();render();status(profiles.length>1?`All of ${who}'s progress cleared.`:'All progress cleared.');}}
+init();
+</script>
+</body></html>
